@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account360 — Unified Customer View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0E17;
+    --panel:#111827;
+    --panel-2:#161F32;
+    --line:#232D42;
+    --text:#E7ECF6;
+    --text-dim:#8E99B3;
+    --accent:#3FD6C7;
+    --accent-dim:#1D7C72;
+    --amber:#F0B429;
+    --red:#F0616D;
+    --crm:#6C8CFF;
+    --support:#F0B429;
+    --notes:#3FD6C7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;}
+  ::selection{background:var(--accent-dim);color:#fff;}
+
+  .shell{max-width:1180px;margin:0 auto;padding:36px 24px 80px;}
+
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:28px;gap:20px;flex-wrap:wrap;}
+  .brand{display:flex;flex-direction:column;gap:6px;}
+  .brand .mark{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;}
+  .brand h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-0.02em;}
+  .brand p{margin:0;color:var(--text-dim);font-size:13.5px;max-width:520px;line-height:1.5;}
+  .sources-legend{display:flex;gap:14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-dim);}
+  .sources-legend span{display:flex;align-items:center;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  .badge-demo {
+    display: inline-block;
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 8px;
+    letter-spacing: .05em;
+  }
+
+  .layout{display:grid;grid-template-columns:290px 1fr;gap:22px;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}}
+
+  .accounts{display:flex;flex-direction:column;gap:10px;}
+  .acct-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s, background .15s;}
+  .acct-card:hover{border-color:var(--accent-dim);}
+  .acct-card.active{border-color:var(--accent);background:var(--panel-2);}
+  .acct-card .name{font-weight:700;font-size:14.5px;margin-bottom:4px;}
+  .acct-card .meta{font-size:12px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;}
+  .risk-pill{display:inline-block;margin-top:8px;font-size:10.5px;font-family:'JetBrains Mono',monospace;padding:2px 8px;border-radius:20px;letter-spacing:.04em;}
+  .risk-high{background:rgba(240,97,109,.12);color:var(--red);border:1px solid rgba(240,97,109,.35);}
+  .risk-med{background:rgba(240,180,41,.12);color:var(--amber);border:1px solid rgba(240,180,41,.35);}
+  .risk-low{background:rgba(63,214,199,.12);color:var(--accent);border:1px solid rgba(63,214,199,.35);}
+
+  .detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;min-height:520px;}
+  .detail-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:16px;flex-wrap:wrap;}
+  .detail-head h2{margin:0 0 4px;font-size:22px;font-weight:800;}
+  .detail-head .sub{color:var(--text-dim);font-size:13px;font-family:'JetBrains Mono',monospace;}
+
+  .genbtn{background:var(--accent);color:#04211D;border:none;border-radius:8px;padding:11px 18px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:'Inter',sans-serif;transition:transform .1s, opacity .15s;white-space:nowrap;}
+  .genbtn:hover{transform:translateY(-1px);}
+  .genbtn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+  .stitch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 22px;}
+  .src-card{border:1px solid var(--line);border-radius:9px;padding:13px 14px;background:var(--panel-2);}
+  .src-card .tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+  .src-card ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--text-dim);line-height:1.7;}
+  .src-card ul li b{color:var(--text);font-weight:600;}
+
+  .ai-panel{border:1px solid var(--accent-dim);background:linear-gradient(180deg, rgba(63,214,199,.06), transparent);border-radius:10px;padding:18px 20px;margin-top:10px;}
+  .ai-panel .label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+  .ai-panel .label .mock-badge {
+    font-size: 9px;
+    background: rgba(63,214,199,.15);
+    color: var(--accent-dim);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 400;
+  }
+  .ai-panel h4{margin:16px 0 6px;font-size:13px;color:var(--text);text-transform:uppercase;letter-spacing:.05em;}
+  .ai-panel h4:first-of-type{margin-top:0;}
+  .ai-panel p, .ai-panel li{font-size:14px;line-height:1.6;color:var(--text);}
+  .ai-panel ul{margin:4px 0;padding-left:18px;}
+  .nba{background:rgba(63,214,199,.08);border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 6px 6px 0;font-size:14px;font-weight:500;}
+
+  .placeholder{color:var(--text-dim);font-size:13.5px;text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:10px;}
+  .spinner{width:16px;height:16px;border:2px solid rgba(4,33,29,.3);border-top-color:#04211D;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .err{color:var(--red);font-size:13px;margin-top:10px;}
+
+  .loading-skeleton {
+    color: var(--text-dim);
+    text-align: center;
+    padding: 20px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <span class="mark">Volopay Growth · Task 2 Prototype</span>
+      <h1>Account360 <span class="badge-demo">Demo</span></h1>
+      <p>Pulls CRM, support, and internal notes into one account view, then simulates AI analysis to summarize context, flag risk/opportunity, and recommend the next action.</p>
+    </div>
+    <div class="sources-legend">
+      <span><i class="dot" style="background:var(--crm)"></i>CRM (Zoho)</span>
+      <span><i class="dot" style="background:var(--support)"></i>Support</span>
+      <span><i class="dot" style="background:var(--notes)"></i>Notes / Slack</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="accounts" id="accountList"></div>
+    <div class="detail" id="detail">
+      <div class="placeholder">Select an account to view its unified profile.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- Dummy data: 3 sources ----------
+const crmData = {
+  "northwind": { name:"Northwind Logistics", arr:184000, plan:"Scale", owner:"Ravi K.", renewal:"2026-09-14", seats:42, healthScore:61 },
+  "atlas":     { name:"Atlas Retail Group", arr:96000, plan:"Growth", owner:"Priya M.", renewal:"2026-08-02", seats:18, healthScore:78 },
+  "brightline":{ name:"Brightline Health", arr:312000, plan:"Enterprise", owner:"Ravi K.", renewal:"2026-11-20", seats:110, healthScore:44 },
+  "kestrel":   { name:"Kestrel Manufacturing", arr:58000, plan:"Growth", owner:"Sana T.", renewal:"2027-01-05", seats:22, healthScore:83 },
+};
+
+const supportData = {
+  "northwind": [
+    { subject:"Card decline on bulk vendor payout", priority:"High", status:"Open", sentiment:"Frustrated", days_open:6 },
+    { subject:"Approval workflow not routing to backup approver", priority:"Medium", status:"Open", sentiment:"Neutral", days_open:3 },
+  ],
+  "atlas": [
+    { subject:"Request: add 5 more seats", priority:"Low", status:"Resolved", sentiment:"Positive", days_open:1 },
+  ],
+  "brightline": [
+    { subject:"Reconciliation export missing 2 GL codes", priority:"High", status:"Open", sentiment:"Frustrated", days_open:11 },
+    { subject:"SSO login failures for finance team (3 users)", priority:"Urgent", status:"Open", sentiment:"Angry", days_open:2 },
+    { subject:"Question about multi-entity consolidation", priority:"Medium", status:"Resolved", sentiment:"Neutral", days_open:4 },
+  ],
+  "kestrel": [
+    { subject:"How to set spend limits per department", priority:"Low", status:"Resolved", sentiment:"Positive", days_open:1 },
+  ],
+};
+
+const notesData = {
+  "northwind": [
+    { author:"Ravi K. (AM)", channel:"Slack #am-northwind", note:"CFO mentioned in QBR they're evaluating a competitor for the Q4 renewal. Payout decline issue came up twice unprompted." },
+    { author:"Ravi K. (AM)", channel:"Call notes", note:"Champion (Ops Lead) is supportive but says finance team is losing patience with approval routing bugs." },
+  ],
+  "atlas": [
+    { author:"Priya M. (AM)", channel:"Slack #am-atlas", note:"Growing fast — added 2 new store locations last month. Asked about volume pricing tiers, good expansion signal." },
+  ],
+  "brightline": [
+    { author:"Ravi K. (AM)", channel:"Slack #am-brightline", note:"VP Finance escalated directly — said 'this is the second month in a row with a reconciliation issue' and asked for a call with leadership." },
+    { author:"Sana T. (CS)", channel:"Email thread", note:"Contract up for renewal in 4 months. Legal already asked procurement to benchmark 2 competitors 'just in case.'" },
+  ],
+  "kestrel": [
+    { author:"Sana T. (AM)", channel:"Slack #am-kestrel", note:"Asked for a case study reference call — considering recommending us to a sister company." },
+  ],
+};
+
+const accounts = Object.keys(crmData);
+
+// ---------- Mock AI responses for each account ----------
+const mockInsights = {
+  "northwind": {
+    summary: "Northwind Logistics is a mid-tier Scale customer with moderate health (61/100). Two open support tickets — one high-priority payout issue and a medium-priority approval routing bug — are affecting the finance team's operational efficiency. The account owner notes that the CFO mentioned competitor evaluation during the QBR, and the champion is losing patience with approval bugs. Renewal is 3 months away, making this a critical period for trust repair.",
+    risks: [
+      "Competitor evaluation already mentioned by CFO during QBR",
+      "Finance team losing patience — champion sentiment is eroding",
+      "High-priority payout decline ticket unresolved for 6 days"
+    ],
+    opportunities: [
+      "Potential to upsell by solving payout issues (the specific pain point)",
+      "If the approval bug is fixed quickly, it could become a case study for product reliability",
+      "Early renewal conversations could lock them in before competitor evaluation progresses"
+    ],
+    next_best_action: "Escalate the payout decline ticket to engineering with a 48-hour fix commitment, and have Ravi K. proactively schedule a call with the CFO to address the competitor evaluation before it gains momentum."
+  },
+  "brightline": {
+    summary: "Brightline Health is a high-value Enterprise account with significant churn risk. Health score is critically low (44/100), with two unresolved high-severity tickets — one reconciliation issue open for 11 days and SSO failures affecting the finance team. The VP of Finance has escalated directly, and legal/procurement have already initiated competitor benchmarking ahead of the November renewal. The account is at real risk of non-renewal.",
+    risks: [
+      "VP Finance escalation — second month of reconciliation defects",
+      "Competitor benchmarking already in motion (procurement/legal)",
+      "SSO failures are affecting daily operations for finance team",
+      "Renewal is only 4 months away with low trust"
+    ],
+    opportunities: [
+      "Large seat count (110) offers significant upsell potential if trust is restored",
+      "A successful rapid fix of the reconciliation issue could rebuild credibility",
+      "The multi-entity consolidation question suggests they may be expanding and need more support"
+    ],
+    next_best_action: "Immediately escalate both open tickets (reconciliation export and SSO) to engineering for same-week resolution, and have Ravi K. request a joint call with the VP Finance and product leadership to demonstrate commitment and get ahead of the procurement benchmarking."
+  },
+  "atlas": {
+    summary: "Atlas Retail Group is a healthy Growth customer with good expansion signals. The team just added 2 new store locations and has asked about volume pricing tiers. The only support ticket was a low-priority seat request that's already resolved. The high health score (78/100) and positive sentiment suggest a strong relationship.",
+    risks: [
+      "No significant risks — account is in good standing"
+    ],
+    opportunities: [
+      "Store expansion creates natural upsell opportunity (more seats/licensing)",
+      "Volume pricing inquiry indicates willingness to grow commitment",
+      "Positive support experience can be leveraged for a case study or referral"
+    ],
+    next_best_action: "Priya M. should follow up with the contact to discuss the volume pricing tiers and offer a QBR to align on growth plans for the new stores."
+  },
+  "kestrel": {
+    summary: "Kestrel Manufacturing is a smaller Growth customer with excellent health (83/100). They recently asked about spend limits and are considering recommending Volopay to a sister company. The only support ticket was a low-priority question that's already resolved. High NPS potential.",
+    risks: [
+      "No significant risks — account is very healthy"
+    ],
+    opportunities: [
+      "Referral pipeline — they're considering recommending us to a sister company",
+      "Spend limits question suggests they're deepening their use of the platform",
+      "High health score makes this a good reference candidate"
+    ],
+    next_best_action: "Sana T. should follow up on the sister company recommendation by offering to set up a reference call or provide additional case studies, and schedule a check-in about the spend limits implementation."
+  }
+};
+
+function riskLevel(id){
+  const health = crmData[id].healthScore;
+  if(health < 55) return {label:"High risk", cls:"risk-high"};
+  if(health < 75) return {label:"Watch", cls:"risk-med"};
+  return {label:"Healthy", cls:"risk-low"};
+}
+
+function getLastInteraction(id) {
+  const tickets = supportData[id] || [];
+  if (tickets.length > 0) {
+    const maxDays = Math.max(...tickets.map(t => t.days_open));
+    return `${maxDays}d ago`;
+  }
+  return 'No activity';
+}
+
+// ---------- Render account list ----------
+const listEl = document.getElementById('accountList');
+let activeId = null;
+let isGenerating = false;
+
+function renderList(){
+  listEl.innerHTML = '';
+  accounts.forEach(id => {
+    const c = crmData[id];
+    const risk = riskLevel(id);
+    const lastInteraction = getLastInteraction(id);
+    const card = document.createElement('div');
+    card.className = 'acct-card' + (id === activeId ? ' active' : '');
+    card.innerHTML = `
+      <div class="name">${c.name}</div>
+      <div class="meta">$${c.arr.toLocaleString()} ARR · ${c.plan}</div>
+      <div class="meta">Last interaction: ${lastInteraction}</div>
+      <span class="risk-pill ${risk.cls}">${risk.label}</span>
+    `;
+    card.onclick = () => { 
+      if (isGenerating) return;
+      activeId = id; 
+      renderList(); 
+      renderDetail(id); 
+    };
+    listEl.appendChild(card);
+  });
+}
+
+// ---------- Render detail + stitched sources ----------
+function renderDetail(id){
+  const c = crmData[id];
+  const tickets = supportData[id] || [];
+  const notes = notesData[id] || [];
+
+  const detail = document.getElementById('detail');
+  detail.innerHTML = `
+    <div class="detail-head">
+      <div>
+        <h2>${c.name}</h2>
+        <div class="sub">Owner: ${c.owner} · ${c.seats} seats · Health score ${c.healthScore}/100</div>
+      </div>
+      <button class="genbtn" id="genBtn">Generate AI Insight</button>
+    </div>
+
+    <div class="stitch">
+      <div class="src-card">
+        <div class="tag" style="color:var(--crm)"><i class="dot" style="background:var(--crm)"></i>CRM · Zoho</div>
+        <ul>
+          <li><b>Plan:</b> ${c.plan}</li>
+          <li><b>ARR:</b> $${c.arr.toLocaleString()}</li>
+          <li><b>Renewal:</b> ${c.renewal}</li>
+          <li><b>Health score:</b> ${c.healthScore}/100</li>
+        </ul>
+      </div>
+      <div class="src-card">
+        <div class="tag" style="color:var(--support)"><i class="dot" style="background:var(--support)"></i>Support tickets</div>
+        <ul>
+          ${tickets.length ? tickets.map(t => `<li><b>${t.priority}</b> — ${t.subject} (${t.status}, ${t.days_open}d open)</li>`).join('') : '<li>No open tickets</li>'}
+        </ul>
+      </div>
+      <div class="src-card">
+        <div class="tag" style="color:var(--notes)"><i class="dot" style="background:var(--notes)"></i>Notes / Slack</div>
+        <ul>
+          ${notes.length ? notes.map(n => `<li><b>${n.author}:</b> ${n.note}</li>`).join('') : '<li>No recent notes</li>'}
+        </ul>
+      </div>
+    </div>
+
+    <div id="aiOutput"></div>
+  `;
+
+  document.getElementById('genBtn').onclick = () => generateInsight(id);
+}
+
+// ---------- Mock AI generation ----------
+function generateInsight(id){
+  if (isGenerating) return;
+  
+  const btn = document.getElementById('genBtn');
+  const out = document.getElementById('aiOutput');
+
+  isGenerating = true;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Analyzing…';
+  out.innerHTML = '<div class="loading-skeleton">Simulating AI analysis...</div>';
+
+  // Simulate API delay (1-2 seconds)
+  setTimeout(() => {
+    const insight = mockInsights[id];
+    if (insight) {
+      renderInsight(insight);
+    } else {
+      out.innerHTML = `<div class="err">No insight available for this account.</div>`;
+    }
+    isGenerating = false;
+    btn.disabled = false;
+    btn.innerHTML = 'Regenerate Insight';
+  }, 1200 + Math.random() * 800);
+}
+
+function renderInsight(insight){
+  const out = document.getElementById('aiOutput');
+  
+  out.innerHTML = `
+    <div class="ai-panel">
+      <div class="label">
+        AI Account Insight
+        <span class="mock-badge">Simulated</span>
+      </div>
+      <p>${insight.summary}</p>
+
+      <h4>Risks</h4>
+      <ul>${insight.risks.map(r => `<li>${r}</li>`).join('')}</ul>
+
+      <h4>Opportunities</h4>
+      <ul>${insight.opportunities.map(o => `<li>${o}</li>`).join('')}</ul>
+
+      <h4>Next Best Action</h4>
+      <div class="nba">${insight.next_best_action}</div>
+      
+      <p style="margin-top:16px;font-size:11px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;border-top:1px solid var(--line);padding-top:12px;">
+        ⚡ Simulated AI response — in production, this would be generated by Claude via the Anthropic API
+      </p>
+    </div>
+  `;
+}
+
+// Initialize with first account
+if (accounts.length > 0) {
+  activeId = accounts[0];
+  renderList();
+  renderDetail(activeId);
+} else {
+  renderList();
+}
+</script>
+</body>
+</html>
